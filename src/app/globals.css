@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@theme {
+  --color-brand-50: #effaf7;
+  --color-brand-100: #d7f2ea;
+  --color-brand-200: #b0e4d5;
+  --color-brand-500: #1f9a7e;
+  --color-brand-600: #157f68;
+  --color-brand-700: #136655;
+  --color-brand-800: #134f43;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900;
+}
+
+/* Native date inputs inherit the form font. */
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.6;
+}

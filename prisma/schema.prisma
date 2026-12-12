@@ -1,0 +1,227 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Species {
+  DOG
+  CAT
+  RABBIT
+  BIRD
+  REPTILE
+  SMALL_MAMMAL
+  OTHER
+}
+
+enum Sex {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+/// How often a medication is given. Interval-based values drive reminders;
+/// daily dosing is tracked but not emailed (owners don't need a daily email).
+enum DoseFrequency {
+  ONCE
+  TWICE_DAILY
+  DAILY
+  WEEKLY
+  EVERY_2_WEEKS
+  MONTHLY
+  EVERY_3_MONTHS
+  EVERY_6_MONTHS
+  YEARLY
+  AS_NEEDED
+}
+
+enum ReminderKind {
+  VACCINATION
+  MEDICATION
+}
+
+model User {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  name             String
+  passwordHash     String
+  /// Demo users can browse but every write is rejected.
+  isDemo           Boolean  @default(false)
+  remindersEnabled Boolean  @default(true)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+  pets                Pet[]
+}
+
+/// Server-side session. `id` is the SHA-256 of the cookie token, so a leaked
+/// database row can't be replayed as a cookie.
+model Session {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Single-use password reset token, stored hashed like sessions.
+model PasswordResetToken {
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Pet {
+  id        String    @id @default(cuid())
+  ownerId   String
+  name      String
+  species   Species
+  breed     String?
+  birthDate DateTime? @db.Date
+  sex       Sex       @default(UNKNOWN)
+  neutered  Boolean   @default(false)
+  microchip String?
+  photoKey  String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  weights      WeightEntry[]
+  vaccinations Vaccination[]
+  medications  Medication[]
+  visits       VetVisit[]
+  reminders    Reminder[]
+  shareLinks   ShareLink[]
+
+  @@index([ownerId])
+}
+
+model WeightEntry {
+  id        String   @id @default(cuid())
+  petId     String
+  date      DateTime @db.Date
+  weightKg  Float
+  createdAt DateTime @default(now())
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId, date])
+}
+
+model Vaccination {
+  id        String    @id @default(cuid())
+  petId     String
+  name      String
+  givenOn   DateTime  @db.Date
+  dueOn     DateTime? @db.Date
+  clinic    String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  pet       Pet        @relation(fields: [petId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
+
+  @@index([petId, givenOn])
+  @@index([dueOn])
+}
+
+model Medication {
+  id        String        @id @default(cuid())
+  petId     String
+  name      String
+  dose      String
+  frequency DoseFrequency
+  startOn   DateTime      @db.Date
+  endOn     DateTime?     @db.Date
+  notes     String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  pet       Pet        @relation(fields: [petId], references: [id], onDelete: Cascade)
+  reminders Reminder[]
+
+  @@index([petId, startOn])
+}
+
+model VetVisit {
+  id        String   @id @default(cuid())
+  petId     String
+  date      DateTime @db.Date
+  clinic    String
+  reason    String
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pet         Pet          @relation(fields: [petId], references: [id], onDelete: Cascade)
+  attachments Attachment[]
+
+  @@index([petId, date])
+}
+
+model Attachment {
+  id          String   @id @default(cuid())
+  visitId     String
+  fileKey     String   @unique
+  fileName    String
+  contentType String
+  size        Int
+  createdAt   DateTime @default(now())
+
+  visit VetVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
+
+  @@index([visitId])
+}
+
+/// One row per (thing, due date) that has been or will be emailed. The unique
+/// constraints make the daily job idempotent: re-running it can't double-send.
+model Reminder {
+  id            String       @id @default(cuid())
+  petId         String
+  kind          ReminderKind
+  vaccinationId String?
+  medicationId  String?
+  dueAt         DateTime     @db.Date
+  sentAt        DateTime?
+  createdAt     DateTime     @default(now())
+
+  pet         Pet          @relation(fields: [petId], references: [id], onDelete: Cascade)
+  vaccination Vaccination? @relation(fields: [vaccinationId], references: [id], onDelete: Cascade)
+  medication  Medication?  @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+
+  @@unique([vaccinationId, dueAt])
+  @@unique([medicationId, dueAt])
+  @@index([sentAt, dueAt])
+  @@index([petId])
+}
+
+model ShareLink {
+  id           String    @id @default(cuid())
+  petId        String
+  token        String    @unique
+  label        String?
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  viewCount    Int       @default(0)
+  lastViewedAt DateTime?
+  createdAt    DateTime  @default(now())
+
+  pet Pet @relation(fields: [petId], references: [id], onDelete: Cascade)
+
+  @@index([petId])
+}
