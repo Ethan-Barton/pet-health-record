@@ -3,6 +3,7 @@
 import { createContext, use, useActionState, useEffect, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import type { FormState } from "@/lib/validation";
+import { AlertIcon, CheckIcon } from "./icons";
 import { buttonStyles, cx } from "./ui";
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
@@ -40,12 +41,20 @@ export function ActionForm({
     <FormStateContext value={state}>
       <form ref={formRef} action={formAction} className={cx("space-y-4", className)} noValidate>
         {state.error ? (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-800"
+          >
+            <AlertIcon className="mt-0.5 size-4 shrink-0" />
             {state.error}
           </p>
         ) : null}
         {state.ok && state.message ? (
-          <p role="status" className="bg-brand-50 text-brand-800 rounded-lg px-3 py-2 text-sm">
+          <p
+            role="status"
+            className="bg-brand-50 text-brand-800 border-brand-200 flex items-start gap-2 rounded-md border px-3.5 py-2.5 text-sm"
+          >
+            <CheckIcon className="mt-0.5 size-4 shrink-0" />
             {state.message}
           </p>
         ) : null}
@@ -76,7 +85,7 @@ export function SubmitButton({
 }
 
 const inputClass =
-  "block w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 shadow-sm placeholder:text-stone-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 focus:outline-none aria-invalid:border-red-400";
+  "block w-full rounded-md border border-stone-300 bg-sheet px-3 py-2.5 text-[0.95rem] text-stone-900 shadow-[inset_0_1px_2px_rgb(31_28_21/0.05)] transition placeholder:text-stone-400 hover:border-stone-400 focus:border-brand-600 focus:ring-4 focus:ring-brand-600/12 focus:outline-none aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/15";
 
 function useField(name: string, defaultValue?: string) {
   const state = use(FormStateContext);
@@ -103,16 +112,16 @@ function FieldShell({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={`field-${name}`} className="mb-1 block text-sm font-medium text-stone-700">
+      <label htmlFor={`field-${name}`} className="label-mono mb-1.5 block text-stone-600">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`field-${name}-error`} className="mt-1 text-sm text-red-600">
+        <p id={`field-${name}-error`} className="mt-1.5 text-sm text-red-600">
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-1 text-xs text-stone-500">{hint}</p>
+        <p className="mt-1.5 text-xs text-stone-500">{hint}</p>
       ) : null}
     </div>
   );
@@ -223,12 +232,12 @@ export function CheckboxField({
   const state = use(FormStateContext);
   const checked = state.values && !state.ok ? state.values[name] === "on" : defaultChecked;
   return (
-    <label className="flex items-center gap-2 text-sm text-stone-700">
+    <label className="flex items-center gap-2.5 text-sm text-stone-700">
       <input
         type="checkbox"
         name={name}
         defaultChecked={checked}
-        className="text-brand-600 focus:ring-brand-500 size-4 rounded border-stone-300"
+        className="accent-brand-600 size-4 rounded border-stone-300"
       />
       {label}
     </label>

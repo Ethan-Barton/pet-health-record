@@ -1,18 +1,82 @@
 @import "tailwindcss";
 
+/*
+ * "Pet passport": the app is styled like a paper vaccination booklet.
+ * Warm paper instead of white, ink instead of grey, a serif for names,
+ * typewriter mono for recorded data, and rubber-stamp statuses.
+ */
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono: var(--font-plex-mono);
+  --font-display: var(--font-fraunces);
 }
 
 @theme {
-  --color-brand-50: #effaf7;
-  --color-brand-100: #d7f2ea;
-  --color-brand-200: #b0e4d5;
-  --color-brand-500: #1f9a7e;
-  --color-brand-600: #157f68;
-  --color-brand-700: #136655;
-  --color-brand-800: #134f43;
+  /* Paper and ink. Replaces Tailwind's stone ramp, so every stone-* class is on-theme. */
+  --color-stone-50: #f7f2e6;
+  --color-stone-100: #efe7d5;
+  --color-stone-200: #e0d5bd;
+  --color-stone-300: #c9bb9c;
+  --color-stone-400: #a5977a;
+  --color-stone-500: #7c7159;
+  --color-stone-600: #5d5443;
+  --color-stone-700: #453e31;
+  --color-stone-800: #2f2a21;
+  --color-stone-900: #1f1c15;
+  --color-stone-950: #14120d;
+
+  /* The desk the pages sit on, and the pages themselves. */
+  --color-canvas: #ebe3cf;
+  --color-sheet: #fbf8f0;
+
+  /* Ink green: the passport cover and primary actions. */
+  --color-brand-50: #eef3ec;
+  --color-brand-100: #d9e4d6;
+  --color-brand-200: #b4c9b1;
+  --color-brand-300: #88a886;
+  --color-brand-400: #5d865e;
+  --color-brand-500: #3f6a45;
+  --color-brand-600: #2d5535;
+  --color-brand-700: #24462b;
+  --color-brand-800: #1c3822;
+  --color-brand-900: #152b1a;
+  --color-brand-950: #0c1a10;
+
+  /* Gilt for the cover foil and small highlights. */
+  --color-accent-50: #f9f1df;
+  --color-accent-100: #f1e1bd;
+  --color-accent-200: #e5ca8f;
+  --color-accent-300: #d4ad5f;
+  --color-accent-400: #c0923b;
+  --color-accent-500: #a1761f;
+
+  /* Stamp inks: a faded red, an ochre, and the cover green for "current". */
+  --color-red-50: #f8ebe5;
+  --color-red-100: #f0d2c8;
+  --color-red-200: #e3ae9f;
+  --color-red-500: #c0432d;
+  --color-red-600: #a93a26;
+  --color-red-700: #8e301f;
+  --color-red-800: #74281a;
+  --color-amber-50: #f8efd9;
+  --color-amber-100: #f0deb3;
+  --color-amber-200: #e3c685;
+  --color-amber-500: #b0811c;
+  --color-amber-600: #946a12;
+  --color-amber-700: #775510;
+  --color-amber-800: #5c420e;
+  --color-amber-900: #45320b;
+
+  /* Booklet corners: squarer than the Tailwind defaults. */
+  --radius-lg: 0.3rem;
+  --radius-xl: 0.4rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.75rem;
+
+  /* Paper doesn't float: sheets sit flat, a lifted page casts a soft desk shadow. */
+  --shadow-card: 0 1px 0 rgb(31 28 21 / 0.04);
+  --shadow-lift: 0 1px 0 rgb(31 28 21 / 0.05), 0 18px 32px -18px rgb(31 28 21 / 0.35);
 }
 
 html {
@@ -20,10 +84,49 @@ html {
 }
 
 body {
-  @apply bg-stone-50 text-stone-900;
+  @apply bg-canvas text-stone-900;
 }
 
-/* Native date inputs inherit the form font. */
+::selection {
+  @apply bg-accent-200 text-stone-900;
+}
+
 input[type="date"]::-webkit-calendar-picker-indicator {
-  opacity: 0.6;
+  opacity: 0.55;
+}
+
+@layer components {
+  /* Security-print guilloche, as on a passport's data page. */
+  .guilloche {
+    background-color: var(--color-sheet);
+    background-image:
+      repeating-radial-gradient(
+        circle at 0% 100%,
+        transparent 0 9px,
+        rgb(45 85 53 / 0.045) 9px 10px
+      ),
+      repeating-radial-gradient(
+        circle at 100% 0%,
+        transparent 0 13px,
+        rgb(161 118 31 / 0.04) 13px 14px
+      );
+  }
+
+  /* The dark green cover, with the same fine print. */
+  .passport-cover {
+    background-color: var(--color-brand-800);
+    background-image: repeating-radial-gradient(
+      circle at 50% 120%,
+      transparent 0 11px,
+      rgb(255 255 255 / 0.035) 11px 12px
+    );
+  }
+
+  /* Small uppercase typewriter label, used for field names and eyebrows. */
+  .label-mono {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
 }

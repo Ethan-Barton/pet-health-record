@@ -1,6 +1,6 @@
 # Pet Health Record
 
-[![CI](https://github.com/OWNER/pet-health-record/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/pet-health-record/actions/workflows/ci.yml)
+[![CI](https://github.com/Ethan-Barton/pet-health-record/actions/workflows/ci.yml/badge.svg)](https://github.com/Ethan-Barton/pet-health-record/actions/workflows/ci.yml)
 
 Pet owners lose track of boosters, and vets waste appointment time rebuilding a pet's history from memory and a drawer of discharge sheets. Pet Health Record keeps each pet's vaccines, medications, weight and vet visits (with the paperwork attached) in one place. It emails the owner a week before a vaccine or a monthly preventative is due, and creates a read-only link to one pet's record for a vet or sitter. The link expires on its own and can be revoked at any time.
 
@@ -68,7 +68,7 @@ test/                       integration tests against Postgres
 Requirements: Node 22+, and either Docker or nothing else at all (see option B).
 
 ```bash
-git clone https://github.com/OWNER/pet-health-record.git
+git clone https://github.com/Ethan-Barton/pet-health-record.git
 cd pet-health-record
 npm install
 cp .env.example .env

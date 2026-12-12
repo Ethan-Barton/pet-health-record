@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Sign up" };
 export default function SignUpPage() {
   return (
     <>
-      <h1 className="text-xl font-semibold">Create your account</h1>
-      <p className="mt-1 mb-6 text-sm text-stone-500">
+      <h1 className="font-display text-3xl font-semibold tracking-tight">Create your account</h1>
+      <p className="mt-2 mb-8 text-sm text-stone-500">
         Already have one?{" "}
         <Link href="/login" className="text-brand-700 font-medium hover:underline">
           Log in

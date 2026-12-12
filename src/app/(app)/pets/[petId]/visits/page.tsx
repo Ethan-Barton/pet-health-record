@@ -3,10 +3,11 @@ import Link from "next/link";
 import { createVisit } from "@/app/actions/visits";
 import { ActionForm } from "@/components/form";
 import { VisitFields } from "@/components/visit-fields";
+import { DateTile } from "@/components/date-tile";
+import { ChevronRightIcon, PaperclipIcon, StethoscopeIcon } from "@/components/icons";
 import { Card, CardHeader, EmptyState } from "@/components/ui";
 import { db } from "@/lib/db";
 import { getOwnedPet } from "@/lib/data";
-import { formatDate } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Vet visits" };
 
@@ -29,34 +30,40 @@ export default async function VisitsPage({ params }: PageProps<"/pets/[petId]/vi
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
       <Card>
-        <CardHeader title="Visit history" />
+        <CardHeader title="Visit history" icon={<StethoscopeIcon className="size-[18px]" />} />
         {visits.length ? (
-          <ul className="divide-y divide-stone-100">
+          <ul className="-mx-2 space-y-1">
             {visits.map((v) => (
               <li key={v.id}>
                 <Link
                   href={`/pets/${pet.id}/visits/${v.id}`}
-                  className="-mx-2 block rounded-lg px-2 py-3 hover:bg-stone-50"
+                  className="group flex gap-4 rounded-xl px-2 py-3 transition hover:bg-stone-50"
                 >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <p className="font-medium text-stone-900">{v.reason}</p>
-                    <p className="text-sm text-stone-500">{formatDate(v.date)}</p>
+                  <DateTile date={v.date} />
+                  <div className="min-w-0 flex-1">
+                    <p className="group-hover:text-brand-700 font-medium text-stone-900">
+                      {v.reason}
+                    </p>
+                    <p className="flex flex-wrap items-center gap-x-2 text-sm text-stone-500">
+                      {v.clinic}
+                      {v._count.attachments ? (
+                        <span className="inline-flex items-center gap-1 text-stone-500">
+                          <PaperclipIcon className="size-3.5" />
+                          {v._count.attachments} file{v._count.attachments === 1 ? "" : "s"}
+                        </span>
+                      ) : null}
+                    </p>
+                    {v.notes ? (
+                      <p className="mt-1 line-clamp-2 text-sm text-stone-600">{v.notes}</p>
+                    ) : null}
                   </div>
-                  <p className="text-sm text-stone-500">
-                    {v.clinic}
-                    {v._count.attachments
-                      ? ` · ${v._count.attachments} file${v._count.attachments === 1 ? "" : "s"}`
-                      : ""}
-                  </p>
-                  {v.notes ? (
-                    <p className="mt-1 line-clamp-2 text-sm text-stone-600">{v.notes}</p>
-                  ) : null}
+                  <ChevronRightIcon className="mt-1 size-4 shrink-0 text-stone-300 group-hover:text-stone-500" />
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <EmptyState title="No visits recorded" />
+          <EmptyState title="No visits recorded" icon={<StethoscopeIcon className="size-5" />} />
         )}
       </Card>
       <Card className="self-start">

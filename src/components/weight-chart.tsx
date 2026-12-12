@@ -55,27 +55,28 @@ export function WeightChart({ entries, height = 220 }: { entries: Point[]; heigh
               x2={width - pad.right}
               y1={y(tick)}
               y2={y(tick)}
-              stroke="var(--color-stone-200)"
+              stroke="var(--color-stone-300)"
+              strokeDasharray="3 4"
             />
             <text
               x={pad.left - 8}
               y={y(tick)}
               dy="0.32em"
               textAnchor="end"
-              className="fill-stone-500 text-[11px]"
+              className="fill-stone-500 font-mono text-[10px]"
             >
               {tick.toFixed(tick < 10 ? 1 : 0)}
             </text>
           </g>
         ))}
-        <text x={pad.left} y={height - 8} className="fill-stone-500 text-[11px]">
+        <text x={pad.left} y={height - 8} className="fill-stone-500 font-mono text-[10px]">
           {formatDate(first.date)}
         </text>
         <text
           x={width - pad.right}
           y={height - 8}
           textAnchor="end"
-          className="fill-stone-500 text-[11px]"
+          className="fill-stone-500 font-mono text-[10px]"
         >
           {formatDate(last.date)}
         </text>
@@ -93,7 +94,7 @@ export function WeightChart({ entries, height = 220 }: { entries: Point[]; heigh
             cx={x(p.date.getTime())}
             cy={y(p.weightKg)}
             r="3.5"
-            fill="white"
+            fill="var(--color-sheet)"
             stroke="var(--color-brand-600)"
             strokeWidth="2"
           >

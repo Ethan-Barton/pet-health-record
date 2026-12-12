@@ -3,13 +3,22 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
 import { AttachmentList } from "@/components/attachment-list";
-import { PawIcon } from "@/components/logo";
-import { PetAvatar } from "@/components/pet-avatar";
+import { DateTile } from "@/components/date-tile";
+import {
+  ClipboardIcon,
+  EyeIcon,
+  PillIcon,
+  ScaleIcon,
+  StethoscopeIcon,
+  SyringeIcon,
+} from "@/components/icons";
+import { LogoMark } from "@/components/logo";
+import { PassportDataPage } from "@/components/passport-page";
 import { WeightChart } from "@/components/weight-chart";
 import { Badge, Card, CardHeader, DefinitionList, EmptyState, Skeleton } from "@/components/ui";
 import { db } from "@/lib/db";
-import { formatAge, formatDate, todayUtc } from "@/lib/dates";
-import { FREQUENCY_LABELS, SEX_LABELS, SPECIES_LABELS, formatWeight } from "@/lib/labels";
+import { formatDate, todayUtc } from "@/lib/dates";
+import { FREQUENCY_LABELS, formatWeight } from "@/lib/labels";
 import { dueStatus, latestVaccinations } from "@/lib/reminders";
 import { getActiveShare } from "@/lib/share-access";
 import { SITE_NAME } from "@/lib/site";
@@ -21,13 +30,20 @@ export const metadata: Metadata = {
 
 export default function SharedRecordPage({ params }: PageProps<"/share/[token]">) {
   return (
-    <div className="mx-auto w-full max-w-4xl px-6 py-8">
-      <div className="mb-6 flex items-center justify-between gap-4 text-sm text-stone-500">
-        <span className="flex items-center gap-2">
-          <PawIcon className="text-brand-600 size-4" /> Read-only record shared from {SITE_NAME}
+    <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 text-sm text-stone-500">
+        <span className="flex items-center gap-2.5">
+          <LogoMark className="size-7" />
+          <span>
+            Shared from <span className="font-medium text-stone-700">{SITE_NAME}</span>
+          </span>
+        </span>
+        <span className="bg-sheet inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium text-stone-600 ring-1 ring-stone-200">
+          <EyeIcon className="size-3.5" />
+          Read-only
         </span>
       </div>
-      <Suspense fallback={<Skeleton className="h-96 w-full" />}>
+      <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
         <SharedRecord params={params} />
       </Suspense>
     </div>
@@ -68,46 +84,20 @@ async function SharedRecord({ params }: { params: Promise<{ token: string }> }) 
 
   return (
     <div className="space-y-6">
-      <header className="flex items-center gap-4">
-        <PetAvatar
-          name={pet.name}
-          species={pet.species}
-          src={pet.photoKey ? `/share/${token}/photo` : null}
-          size="lg"
-        />
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{pet.name}</h1>
-          <p className="text-sm text-stone-500">
-            {[
-              pet.breed,
-              SPECIES_LABELS[pet.species],
-              pet.birthDate ? formatAge(pet.birthDate) : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
-      </header>
+      <PassportDataPage pet={pet} photoSrc={pet.photoKey ? `/share/${token}/photo` : null} />
 
       <Card>
-        <CardHeader title="Details" />
+        <CardHeader title="At a glance" icon={<ClipboardIcon className="size-[18px]" />} />
         <DefinitionList
           items={[
-            ["Species", SPECIES_LABELS[pet.species]],
-            ["Breed", pet.breed ?? "—"],
-            ["Sex", `${SEX_LABELS[pet.sex]}${pet.neutered ? " (spayed/neutered)" : ""}`],
-            ["Birth date", formatDate(pet.birthDate)],
-            ["Microchip", pet.microchip ?? "—"],
-            [
-              "Latest weight",
-              pet.weights[0]
-                ? `${formatWeight(pet.weights[0].weightKg)}, ${formatDate(pet.weights[0].date)}`
-                : "—",
-            ],
+            ["Latest weight", pet.weights[0] ? formatWeight(pet.weights[0].weightKg) : "—"],
+            ["Weighed", pet.weights[0] ? formatDate(pet.weights[0].date) : "—"],
+            ["Last vet visit", pet.visits[0] ? formatDate(pet.visits[0].date) : "—"],
+            ["Current medications", currentMeds.length ? String(currentMeds.length) : "None"],
           ]}
         />
         {pet.notes ? (
-          <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm whitespace-pre-line text-amber-900">
+          <p className="border-accent-300 bg-accent-50/60 mt-5 rounded-md border border-dashed p-4 text-sm whitespace-pre-line text-stone-700">
             {pet.notes}
           </p>
         ) : null}
@@ -115,13 +105,13 @@ async function SharedRecord({ params }: { params: Promise<{ token: string }> }) 
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
-          <CardHeader title="Vaccinations" />
+          <CardHeader title="Vaccinations" icon={<SyringeIcon className="size-[18px]" />} />
           {pet.vaccinations.length ? (
             <ul className="divide-y divide-stone-100 text-sm">
               {pet.vaccinations.map((v) => {
                 const status = latestIds.has(v.id) ? dueStatus(v.dueOn, today) : null;
                 return (
-                  <li key={v.id} className="flex items-start justify-between gap-3 py-2">
+                  <li key={v.id} className="flex items-start justify-between gap-3 py-2.5">
                     <div>
                       <p className="font-medium">{v.name}</p>
                       <p className="text-stone-500">
@@ -142,12 +132,12 @@ async function SharedRecord({ params }: { params: Promise<{ token: string }> }) 
         </Card>
 
         <Card>
-          <CardHeader title="Medications" />
+          <CardHeader title="Medications" icon={<PillIcon className="size-[18px]" />} />
           {pet.medications.length ? (
             <ul className="divide-y divide-stone-100 text-sm">
               {[...currentMeds, ...pastMeds].map((m) => (
-                <li key={m.id} className="py-2">
-                  <p className="font-medium">
+                <li key={m.id} className="py-2.5">
+                  <p className="flex flex-wrap items-center gap-2 font-medium">
                     {m.name} {currentMeds.includes(m) ? <Badge tone="green">Current</Badge> : null}
                   </p>
                   <p className="text-stone-500">
@@ -164,31 +154,32 @@ async function SharedRecord({ params }: { params: Promise<{ token: string }> }) 
       </div>
 
       <Card>
-        <CardHeader title="Weight" />
+        <CardHeader title="Weight" icon={<ScaleIcon className="size-[18px]" />} />
         <WeightChart entries={pet.weights} />
       </Card>
 
       <Card>
-        <CardHeader title="Vet visits" />
+        <CardHeader title="Vet visits" icon={<StethoscopeIcon className="size-[18px]" />} />
         {pet.visits.length ? (
           <ol className="space-y-5">
             {pet.visits.map((visit) => (
-              <li key={visit.id} className="border-brand-200 border-l-2 pl-4">
-                <p className="font-medium">{visit.reason}</p>
-                <p className="text-sm text-stone-500">
-                  {visit.clinic} · {formatDate(visit.date)}
-                </p>
-                {visit.notes ? (
-                  <p className="mt-1 text-sm whitespace-pre-line text-stone-700">{visit.notes}</p>
-                ) : null}
-                {visit.attachments.length ? (
-                  <div className="mt-2">
-                    <AttachmentList
-                      attachments={visit.attachments}
-                      hrefFor={(id) => `/share/${token}/files/${id}`}
-                    />
-                  </div>
-                ) : null}
+              <li key={visit.id} className="flex gap-4">
+                <DateTile date={visit.date} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-stone-900">{visit.reason}</p>
+                  <p className="text-sm text-stone-500">{visit.clinic}</p>
+                  {visit.notes ? (
+                    <p className="mt-1 text-sm whitespace-pre-line text-stone-700">{visit.notes}</p>
+                  ) : null}
+                  {visit.attachments.length ? (
+                    <div className="mt-2">
+                      <AttachmentList
+                        attachments={visit.attachments}
+                        hrefFor={(id) => `/share/${token}/files/${id}`}
+                      />
+                    </div>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ol>

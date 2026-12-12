@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE_NAME } from "@/lib/site";
+import { cx } from "./ui";
 
 export function PawIcon({ className = "size-6" }: { className?: string }) {
   return (
@@ -13,16 +14,40 @@ export function PawIcon({ className = "size-6" }: { className?: string }) {
   );
 }
 
-export function Logo({ href = "/" }: { href?: string }) {
+/** The cover emblem: a gilt paw on passport green. */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <span
+      className={cx(
+        "passport-cover text-accent-200 grid size-8 shrink-0 place-items-center rounded-md ring-1 ring-black/10",
+        className,
+      )}
+    >
+      <PawIcon className="size-[18px]" />
+    </span>
+  );
+}
+
+export function Logo({
+  href = "/",
+  inverted = false,
+  compact = false,
+}: {
+  href?: string;
+  inverted?: boolean;
+  /** Show only the mark on small screens. */
+  compact?: boolean;
+}) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-2 font-semibold tracking-tight text-stone-900"
+      className={cx(
+        "font-display flex items-center gap-2.5 text-lg font-medium tracking-tight",
+        inverted ? "text-accent-100" : "text-stone-900",
+      )}
     >
-      <span className="bg-brand-600 grid size-8 place-items-center rounded-lg text-white">
-        <PawIcon className="size-5" />
-      </span>
-      {SITE_NAME}
+      <LogoMark className={inverted ? "ring-accent-200/40" : undefined} />
+      <span className={compact ? "sr-only sm:not-sr-only" : "whitespace-nowrap"}>{SITE_NAME}</span>
     </Link>
   );
 }

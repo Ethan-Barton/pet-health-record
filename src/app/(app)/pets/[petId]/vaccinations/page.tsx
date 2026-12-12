@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { addVaccination, deleteVaccination, updateVaccination } from "@/app/actions/records";
 import { ActionButton, ActionForm } from "@/components/form";
 import { VaccinationFields } from "@/components/vaccination-fields";
-import { Badge, Card, CardHeader, EmptyState } from "@/components/ui";
+import { SyringeIcon } from "@/components/icons";
+import { Badge, Card, CardHeader, EditDisclosure, EmptyState, RowIcon } from "@/components/ui";
 import { db } from "@/lib/db";
 import { getOwnedPet } from "@/lib/data";
 import { formatDate, formatRelativeDays, todayUtc } from "@/lib/dates";
@@ -28,6 +29,7 @@ export default async function VaccinationsPage({
         <CardHeader
           title="Vaccination history"
           description="Status is based on the most recent dose of each vaccine."
+          icon={<SyringeIcon className="size-[18px]" />}
         />
         {vaccinations.length ? (
           <ul className="divide-y divide-stone-100">
@@ -35,31 +37,41 @@ export default async function VaccinationsPage({
               const current = latestIds.has(v.id);
               const status = current ? dueStatus(v.dueOn, today) : null;
               return (
-                <li key={v.id} className="py-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="font-medium text-stone-900">{v.name}</p>
-                      <p className="text-sm text-stone-500">
-                        Given {formatDate(v.givenOn)}
-                        {v.clinic ? ` at ${v.clinic}` : ""}
-                        {v.dueOn ? ` · next due ${formatDate(v.dueOn)}` : ""}
-                      </p>
-                      {v.notes ? <p className="mt-1 text-sm text-stone-600">{v.notes}</p> : null}
+                <li key={v.id} className="flex gap-3 py-4 first:pt-0 last:pb-0">
+                  <RowIcon
+                    tone={
+                      status === "overdue"
+                        ? "red"
+                        : status === "due-soon"
+                          ? "amber"
+                          : current
+                            ? "brand"
+                            : "muted"
+                    }
+                  >
+                    <SyringeIcon className="size-[18px]" />
+                  </RowIcon>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <p className="font-medium text-stone-900">{v.name}</p>
+                        <p className="text-sm text-stone-500">
+                          Given {formatDate(v.givenOn)}
+                          {v.clinic ? ` at ${v.clinic}` : ""}
+                          {v.dueOn ? ` · next due ${formatDate(v.dueOn)}` : ""}
+                        </p>
+                        {v.notes ? <p className="mt-1 text-sm text-stone-600">{v.notes}</p> : null}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {status === "overdue" && v.dueOn ? <Badge tone="red">Overdue</Badge> : null}
+                        {status === "due-soon" && v.dueOn ? (
+                          <Badge tone="amber">Due {formatRelativeDays(v.dueOn)}</Badge>
+                        ) : null}
+                        {status === "current" ? <Badge tone="green">Up to date</Badge> : null}
+                        {!current ? <Badge>Superseded</Badge> : null}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1">
-                      {status === "overdue" && v.dueOn ? <Badge tone="red">Overdue</Badge> : null}
-                      {status === "due-soon" && v.dueOn ? (
-                        <Badge tone="amber">Due {formatRelativeDays(v.dueOn)}</Badge>
-                      ) : null}
-                      {status === "current" ? <Badge tone="green">Up to date</Badge> : null}
-                      {!current ? <Badge>Superseded</Badge> : null}
-                    </div>
-                  </div>
-                  <details className="mt-2 text-sm">
-                    <summary className="cursor-pointer text-stone-500 hover:text-stone-800">
-                      Edit or delete
-                    </summary>
-                    <div className="mt-3 rounded-lg bg-stone-50 p-4">
+                    <EditDisclosure>
                       <ActionForm
                         action={updateVaccination.bind(null, pet.id, v.id)}
                         submitLabel="Save changes"
@@ -74,14 +86,14 @@ export default async function VaccinationsPage({
                           Delete record
                         </ActionButton>
                       </div>
-                    </div>
-                  </details>
+                    </EditDisclosure>
+                  </div>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <EmptyState title="No vaccinations recorded">
+          <EmptyState title="No vaccinations recorded" icon={<SyringeIcon className="size-5" />}>
             Add them from the vaccine certificate.
           </EmptyState>
         )}

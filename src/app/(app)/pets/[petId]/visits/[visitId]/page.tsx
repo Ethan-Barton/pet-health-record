@@ -6,6 +6,7 @@ import { AttachmentList } from "@/components/attachment-list";
 import { FileUpload } from "@/components/file-upload";
 import { ActionButton, ActionForm } from "@/components/form";
 import { VisitFields } from "@/components/visit-fields";
+import { ArrowLeftIcon, PaperclipIcon, StethoscopeIcon } from "@/components/icons";
 import { Card, CardHeader } from "@/components/ui";
 import { db } from "@/lib/db";
 import { getOwnedPet } from "@/lib/data";
@@ -25,14 +26,19 @@ export default async function VisitPage({ params }: PageProps<"/pets/[petId]/vis
 
   return (
     <div className="space-y-6">
-      <Link href={`/pets/${pet.id}/visits`} className="text-sm text-stone-500 hover:text-stone-800">
-        ← All visits
+      <Link
+        href={`/pets/${pet.id}/visits`}
+        className="-ml-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-stone-500 transition hover:bg-stone-900/5 hover:text-stone-900"
+      >
+        <ArrowLeftIcon className="size-4" />
+        All visits
       </Link>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <Card>
           <CardHeader
             title={visit.reason}
             description={`${visit.clinic} · ${formatDate(visit.date)}`}
+            icon={<StethoscopeIcon className="size-[18px]" />}
           />
           <ActionForm action={updateVisit.bind(null, pet.id, visit.id)} submitLabel="Save changes">
             <VisitFields visit={visit} />
@@ -42,6 +48,7 @@ export default async function VisitPage({ params }: PageProps<"/pets/[petId]/vis
           <Card>
             <CardHeader
               title="Files"
+              icon={<PaperclipIcon className="size-[18px]" />}
               description="Discharge notes, lab results, X-rays. PDF or image, up to 10 MB."
             />
             <AttachmentList
@@ -62,12 +69,16 @@ export default async function VisitPage({ params }: PageProps<"/pets/[petId]/vis
               />
             </div>
           </Card>
-          <Card>
+          <Card className="border-red-200/80">
+            <h2 className="font-display font-semibold text-stone-900">Delete this visit</h2>
+            <p className="mt-1 mb-4 text-sm text-stone-500">
+              Removes the visit and every file attached to it.
+            </p>
             <ActionButton
               action={deleteVisit.bind(null, pet.id, visit.id)}
               confirm="Delete this visit and its files?"
               variant="secondary"
-              className="border-red-300 text-red-700 hover:bg-red-50"
+              className="text-red-700 ring-red-200 hover:bg-red-50 hover:ring-red-300"
             >
               Delete visit
             </ActionButton>

@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Log in" };
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-xl font-semibold">Log in</h1>
-      <p className="mt-1 mb-6 text-sm text-stone-500">
+      <h1 className="font-display text-3xl font-semibold tracking-tight">Log in</h1>
+      <p className="mt-2 mb-8 text-sm text-stone-500">
         New here?{" "}
         <Link href="/signup" className="text-brand-700 font-medium hover:underline">
           Create an account
@@ -25,14 +25,18 @@ export default function LoginPage() {
           autoComplete="current-password"
           required
         />
-        <p className="text-right text-sm">
+        <p className="-mt-1 text-right text-sm">
           <Link href="/forgot-password" className="text-brand-700 hover:underline">
             Forgot your password?
           </Link>
         </p>
       </ActionForm>
-      <div className="mt-6 border-t border-stone-200 pt-6 text-center">
-        <p className="mb-3 text-sm text-stone-500">Just looking?</p>
+      <div className="mt-8">
+        <div className="mb-4 flex items-center gap-3 text-xs text-stone-400">
+          <span className="h-px flex-1 bg-stone-200" />
+          Just looking?
+          <span className="h-px flex-1 bg-stone-200" />
+        </div>
         <DemoButton className="w-full" />
       </div>
     </>

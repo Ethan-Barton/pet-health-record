@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createShareLink, revokeShareLink } from "@/app/actions/sharing";
 import { CopyButton } from "@/components/copy-button";
 import { ActionButton, ActionForm, SelectField, TextField } from "@/components/form";
+import { LinkIcon } from "@/components/icons";
 import { Badge, Card, CardHeader, EmptyState } from "@/components/ui";
 import { db } from "@/lib/db";
 import { getOwnedPet } from "@/lib/data";
@@ -22,6 +23,7 @@ export default async function SharingPage({ params }: PageProps<"/pets/[petId]/s
       <Card>
         <CardHeader
           title="Share links"
+          icon={<LinkIcon className="size-[18px]" />}
           description={`Anyone with an active link can view ${pet.name}'s record, read-only. They can't see your other pets or your account.`}
         />
         {links.length ? (
@@ -30,7 +32,7 @@ export default async function SharingPage({ params }: PageProps<"/pets/[petId]/s
               const status = shareLinkStatus(link, now);
               const url = appUrl(`/share/${link.token}`);
               return (
-                <li key={link.id} className="py-3">
+                <li key={link.id} className="py-4 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-medium text-stone-900">{link.label ?? "Untitled link"}</p>
@@ -64,7 +66,7 @@ export default async function SharingPage({ params }: PageProps<"/pets/[petId]/s
                       readOnly
                       value={url}
                       aria-label={`Share link for ${link.label ?? "untitled link"}`}
-                      className="mt-2 w-full truncate rounded-md border border-stone-200 bg-stone-50 px-2 py-1 font-mono text-xs text-stone-600"
+                      className="focus:ring-brand-500/15 mt-3 w-full truncate rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 font-mono text-xs text-stone-600 focus:ring-4 focus:outline-none"
                     />
                   ) : null}
                 </li>
@@ -72,7 +74,7 @@ export default async function SharingPage({ params }: PageProps<"/pets/[petId]/s
             })}
           </ul>
         ) : (
-          <EmptyState title="No share links yet">
+          <EmptyState title="No share links yet" icon={<LinkIcon className="size-5" />}>
             Create one for a vet, groomer or pet sitter.
           </EmptyState>
         )}

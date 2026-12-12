@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { confirmUpload, requestUpload } from "@/app/actions/visits";
 import { validateUpload, type UploadKind } from "@/lib/uploads";
+import { PlusIcon } from "./icons";
 import { buttonStyles, cx } from "./ui";
 
 /**
@@ -72,8 +73,13 @@ export function FileUpload({
         type="button"
         disabled={pending}
         onClick={() => inputRef.current?.click()}
-        className={cx(buttonStyles.secondary)}
+        className={cx(buttonStyles.secondary, "w-full border-dashed")}
       >
+        {pending ? (
+          <span className="border-brand-600 size-4 animate-spin rounded-full border-2 border-t-transparent" />
+        ) : (
+          <PlusIcon className="size-4" />
+        )}
         {pending ? "Uploading…" : label}
       </button>
       {status ? <p className="mt-2 text-sm text-stone-500">{status}</p> : null}
